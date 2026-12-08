@@ -499,3 +499,23 @@ textarea { resize: vertical; min-height: 90px; }
   .search-row, .search-wrap, .quick-actions { padding-left: 20px; padding-right: 20px; }
   .cat-pills { padding-left: 20px; padding-right: 20px; flex-wrap: wrap; }
 }
+
+
+/* ============================================================
+   CORES SÓLIDAS (sem gradiente)
+   Para mudar a cor dos cabeçalhos, altere só a linha --header-solid
+   ============================================================ */
+:root {
+  --header-solid: #1E8C6E;   /* verde dos cabeçalhos */
+  --ranking-solid: #D97706;  /* laranja do ranking */
+}
+
+.hero,
+.profile-hero,
+.auth-hero {
+  background: var(--header-solid) !important;
+}
+
+.rank-hero {
+  background: var(--ranking-solid) !important;
+}
