@@ -358,3 +358,144 @@ textarea { resize: vertical; min-height: 90px; }
 .justify-between { justify-content: space-between; }
 .p-16 { padding: 16px; }
 .hidden { display: none !important; }
+
+/* ============================================================
+   RESPONSIVO – TABLET E DESKTOP
+   (cole no FINAL do arquivo css/global.css)
+   ============================================================ */
+
+/* ── Tablet (768px+) ─────────────────────────────────────── */
+@media (min-width: 768px) {
+  .app-shell  { max-width: 760px; }
+  .bottom-nav { max-width: 760px; }
+
+  /* Listas em grade de 2 colunas */
+  .page-content #list,
+  .page-content #services-list,
+  .page-content .trade-list,
+  .page-content .rank-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    padding: 16px;
+    align-items: start;
+  }
+  .page-content #list > .spinner,
+  .page-content #list > .empty-state,
+  .page-content #services-list > .spinner,
+  .page-content #services-list > .empty-state {
+    grid-column: 1 / -1;
+  }
+
+  /* Itens viram cards */
+  .page-content #list .svc-card,
+  .page-content #services-list .svc-item {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+    background: var(--white);
+  }
+  .page-content #services-list .svc-item:hover { box-shadow: var(--shadow-md); }
+
+  /* Formulários não esticam demais */
+  .form-wrap { max-width: 640px; margin: 0 auto; }
+
+  /* Chat */
+  body .chat-page { max-width: 760px; box-shadow: var(--shadow-lg); }
+
+  /* Login e cadastro: cartão centralizado */
+  body:has(.auth-page) { background: var(--gray-bg); }
+  body .auth-page {
+    min-height: auto;
+    margin: 48px auto;
+    border-radius: 24px;
+    overflow: hidden;
+    background: var(--white);
+    box-shadow: var(--shadow-lg);
+  }
+}
+
+/* ── Desktop (1024px+) ───────────────────────────────────── */
+@media (min-width: 1024px) {
+
+  /* Páginas COM menu lateral */
+  .app-shell:has(.bottom-nav) {
+    max-width: none;
+    margin: 0 0 0 260px;
+    background: var(--gray-bg);
+    box-shadow: none;
+  }
+
+  /* Barra inferior vira menu lateral */
+  .bottom-nav {
+    position: fixed;
+    top: 0; bottom: 0; left: 0;
+    transform: none;
+    width: 260px;
+    max-width: none;
+    height: 100vh;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 4px;
+    padding: 96px 14px 20px;
+    border-top: none;
+    border-right: 1px solid var(--border);
+  }
+  .bottom-nav::before {
+    content: 'Time4Skills';
+    position: absolute; top: 26px; left: 24px;
+    font-size: 20px; font-weight: 900; color: var(--teal-dark);
+  }
+  .bottom-nav::after {
+    content: 'Acadêmico';
+    position: absolute; top: 50px; left: 24px;
+    font-size: 11px; font-weight: 700; color: var(--text-light);
+  }
+  .nav-item {
+    flex: 0 0 auto;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    font-size: 14px;
+    border-radius: 12px;
+  }
+  .nav-item svg { width: 20px; height: 20px; }
+  .nav-item.active { background: var(--teal-light); }
+  .nav-item:hover  { background: var(--gray-bg); }
+  .nav-item.active:hover { background: var(--teal-light); }
+
+  /* Topo: o logo já está no menu lateral */
+  .app-shell:has(.bottom-nav) .topbar-logo { display: none; }
+  .app-shell:has(.bottom-nav) .topbar { justify-content: flex-end; }
+  .topbar-back { margin-right: auto; }
+
+  /* Conteúdo vira um painel central */
+  .app-shell:has(.bottom-nav) .page-content {
+    flex: 0 1 auto;
+    width: calc(100% - 48px);
+    max-width: 1100px;
+    margin: 24px auto;
+    padding-bottom: 0;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+  .page-content:has(.profile-hero) { max-width: 860px; }
+
+  /* Grades com 3 colunas quando houver espaço */
+  .page-content #list,
+  .page-content #services-list,
+  .page-content .trade-list,
+  .page-content .rank-list {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .search-row, .search-wrap, .quick-actions { padding-left: 20px; padding-right: 20px; }
+  .cat-pills { padding-left: 20px; padding-right: 20px; flex-wrap: wrap; }
+}
