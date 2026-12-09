@@ -18,6 +18,16 @@
     .cat-btn:hover  { border-color: var(--teal); color: var(--teal); }
     .cat-btn.active { background: var(--teal); border-color: var(--teal); color: #fff; }
     .info-box { background: var(--teal-light); border-radius: 10px; padding: 12px 14px; font-size: 13px; color: var(--teal-dark); line-height: 1.5; }
+    .row-2 { display: flex; gap: 12px; }
+    .row-2 .field { flex: 1; min-width: 0; }
+    input[type="date"], input[type="time"] {
+      width: 100%; padding: 12px 14px; border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); font-family: 'Nunito', sans-serif;
+      font-size: 14px; color: var(--text-dark); background: var(--white); outline: none;
+    }
+    input[type="date"]:focus, input[type="time"]:focus {
+      border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-light);
+    }
   </style>
 </head>
 <body>
@@ -40,6 +50,20 @@
         <input type="number" id="hours" placeholder="Ex: 2" min="0.5" max="8" step="0.5">
         <span class="error-msg hidden" id="hours-err"></span>
       </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Data da sessão</label>
+          <input type="date" id="sched-date">
+          <span class="error-msg hidden" id="date-err"></span>
+        </div>
+        <div class="field">
+          <label>Horário</label>
+          <input type="time" id="sched-time">
+          <span class="error-msg hidden" id="time-err"></span>
+        </div>
+      </div>
+
       <div class="field">
         <label>Categoria</label>
         <div class="cat-grid" id="cat-grid"></div>
@@ -53,12 +77,18 @@
 
 <script type="module">
   import { supabase } from '../js/supabase.js'
-  import { requireAuth, topbarHTML, toast } from '../js/utils.js'
+  import { topbarHTML, toast } from '../js/utils.js'
 
   const { data: { session } } = await supabase.auth.getSession()
   const user = session?.user
   if (!user) { window.location.href = 'index.html' }
+
   document.getElementById('topbar').innerHTML = topbarHTML({ back: 'services.html', title: 'Criar Serviço', showIcons: false })
+
+  // Data mínima = hoje (no fuso do usuário)
+  const now   = new Date()
+  const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`
+  document.getElementById('sched-date').setAttribute('min', today)
 
   const CATS = ['Exatas','TI','Idiomas','Humanas','Artes','Outros']
   let selectedCat = ''
@@ -91,14 +121,28 @@
 
   document.getElementById('svc-form').addEventListener('submit', async e => {
     e.preventDefault(); clearErrs()
-    const title = document.getElementById('title').value.trim()
-    const desc  = document.getElementById('desc').value.trim()
-    const hours = parseFloat(document.getElementById('hours').value)
+    const title     = document.getElementById('title').value.trim()
+    const desc      = document.getElementById('desc').value.trim()
+    const hours     = parseFloat(document.getElementById('hours').value)
+    const schedDate = document.getElementById('sched-date').value
+    const schedTime = document.getElementById('sched-time').value
+
     let valid = true
-    if (!title)          { showErr('title-err','Informe o título'); valid = false }
-    if (!desc)           { showErr('desc-err','Informe a descrição'); valid = false }
-    if (!hours || hours<=0) { showErr('hours-err','Informe um tempo válido'); valid = false }
-    if (!selectedCat)    { showErr('cat-err','Selecione uma categoria'); valid = false }
+    if (!title)             { showErr('title-err', 'Informe o título'); valid = false }
+    if (!desc)              { showErr('desc-err', 'Informe a descrição'); valid = false }
+    if (!hours || hours<=0) { showErr('hours-err', 'Informe um tempo válido'); valid = false }
+    if (!selectedCat)       { showErr('cat-err', 'Selecione uma categoria'); valid = false }
+    if (!schedDate)         { showErr('date-err', 'Selecione a data'); valid = false }
+    if (!schedTime)         { showErr('time-err', 'Selecione o horário'); valid = false }
+
+    // Data/hora não pode estar no passado
+    if (schedDate && schedTime) {
+      const chosen = new Date(`${schedDate}T${schedTime}`)
+      if (chosen < new Date()) {
+        showErr('time-err', 'Escolha um horário futuro')
+        valid = false
+      }
+    }
     if (!valid) return
 
     const btn = document.getElementById('submit-btn')
@@ -106,12 +150,14 @@
     try {
       const { error } = await supabase.from('services').insert({
         user_id: user.id, title, description: desc,
-        estimated_hours: hours, category: selectedCat, status: 'active'
+        estimated_hours: hours, category: selectedCat, status: 'active',
+        scheduled_date: schedDate, scheduled_time: schedTime,
       })
       if (error) throw error
       toast('Serviço publicado!')
       setTimeout(() => window.location.href = 'services.html', 1000)
-    } catch {
+    } catch (err) {
+      console.error(err)
       toast('Erro ao publicar', 'error')
       btn.classList.remove('btn-loading'); btn.disabled = false
     }
